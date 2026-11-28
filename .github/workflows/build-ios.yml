@@ -1,3 +1,4 @@
+# 手动构建时，在 Run workflow 中选择待测试的分支。
 name: Publish unsigned iOS Beta IPA
 
 on:
