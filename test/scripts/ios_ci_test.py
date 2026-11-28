@@ -103,7 +103,7 @@ class IosCiTest(unittest.TestCase):
 
     def test_notes_keep_note_as_text_and_record_passed_tests(self):
         environment = self.environment()
-        notes = ci.release_notes("1.7.7+656", "Flutter 3.44.2\nXcode 26.3\nCocoaPods 1.16.2",
+        notes = ci.release_notes("1.7.7+656", "Flutter 3.44.2\nXcode 27.1\nCocoaPods 1.16.2",
                                  "Native lock generated; OrderedSet (6.0.3)", environment)
         for text in (environment["NOTE"], "https://github.com/test/repo/actions/runs/123",
                      "未签名", "不能直接安装", "重签", "全量 Flutter 测试：通过", "iOS 模拟器烟测：通过"):
@@ -116,7 +116,7 @@ class IosCiTest(unittest.TestCase):
                     environment = self.environment()
                     environment[key] = status
                     with self.assertRaises(ValueError):
-                        ci.release_notes("1.7.7+656", "Flutter 3.44.2 Xcode 26.3", "lock", environment)
+                        ci.release_notes("1.7.7+656", "Flutter 3.44.2 Xcode 27.1", "lock", environment)
 
     def test_native_lock_first_generation_records_ordered_set_without_guessing(self):
         lock = self.root / "Podfile.lock"
@@ -146,12 +146,20 @@ class IosSimulatorTest(unittest.TestCase):
                                                 "isAvailable": True, "state": "Shutdown"}]
         return result
 
-    def test_dynamic_selection_prefers_installed_ios26_iphone(self):
+    def test_dynamic_selection_prefers_latest_runtime_without_duo(self):
         listing = self.listing()
         selected = simulator.select_simulator(listing)
-        self.assertEqual(selected["version"], "26.2")
+        self.assertEqual(selected["version"], "27.0")
         listing["devices"][selected["runtime"]].insert(0, {"name": "iPad", "udid": "unsafe", "isAvailable": True})
         self.assertEqual(simulator.select_simulator(listing)["udid"], selected["udid"])
+
+    def test_duo_has_priority_over_booted_iphone(self):
+        listing = self.listing()
+        devices = listing["devices"][listing["runtimes"][-1]["identifier"]]
+        devices[0]["state"] = "Booted"
+        devices.append(dict(devices[0], name="iPhone Duo", state="Shutdown",
+                            udid="12345678-0000-0000-0000-000000000000"))
+        self.assertEqual(simulator.select_simulator(listing)["name"], "iPhone Duo")
 
     def test_unavailable_or_missing_runtime_fails_not_a_false_pass(self):
         listing = self.listing()
@@ -330,8 +338,8 @@ class IosWorkflowTest(unittest.TestCase):
         self.assertEqual(self.jobs["build-ios"]["outputs"]["artifact-id"], "${{ steps.upload-ipa.outputs.artifact-id }}")
 
     def test_pinned_tools_locked_pubdeps_and_production_target(self):
-        self.assertEqual(self.jobs["build-ios"]["runs-on"], "macos-15")
-        self.assertEqual(self.jobs["build-ios"]["env"]["DEVELOPER_DIR"], "/Applications/Xcode_26.3.app/Contents/Developer")
+        self.assertEqual(self.jobs["build-ios"]["runs-on"], "xcode-27")
+        self.assertEqual(self.jobs["build-ios"]["env"]["DEVELOPER_DIR"], "/Applications/Xcode_27.1.app/Contents/Developer")
         for job in ("verify", "build-ios"):
             self.assertTrue(any(step.get("uses") == "./.github/actions/setup-flutter" for step in self.jobs[job]["steps"]))
         action = (support.ROOT / ".github/actions/setup-flutter/action.yml").read_text(encoding="utf-8")

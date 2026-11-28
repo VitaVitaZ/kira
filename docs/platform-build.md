@@ -26,7 +26,7 @@ Do **not** "fix" this by giving `MainActivity` a LAUNCHER intent-filter: that ad
 
 ### 工具链与原生启动
 
-- Flutter 以 `.flutter-version` 为准；独立 Actions 使用 macOS 15 与 Xcode 26.3。Windows 只能跑 Dart/Widget 与脚本测试，不能代替 Xcode 编译或 iPhone 验收。
+- Flutter 以 `.flutter-version` 为准；独立 Actions 使用 xcode-27 runner 与 Xcode 27.1（iOS 27.1 SDK）。Windows 只能跑 Dart/Widget 与脚本测试，不能代替 Xcode 编译或 iPhone 验收。
 - 最低 iOS **14.0**，统一于 `ios/Podfile`、Runner/RunnerTests 和 Project 的三种配置。锁定的 `file_picker_darwin` 要求 14，不通过降低插件声明绕过。
 - 项目在 `pubspec.yaml` 的 `flutter.config` 关闭 SwiftPM，使用 CocoaPods；Debug/Release/Profile 各自引用对应 Pods xcconfig，再引用 Generated 配置。首次 macOS 构建生成 `ios/Podfile.lock` 并保存为诊断 artifact；将真实生成的锁纳入版本控制后，后续构建按 deployment 模式检查，不在 Windows 伪造锁文件。
 - 保留 `ios/Runner/AppDelegate.swift` 的 `FlutterImplicitEngineDelegate` 与 `ios/Runner/SceneDelegate.swift` 的 UIScene 集成，插件在隐式引擎初始化时注册。`flutter_foreground_task` 即使仅 Android 在 Dart 使用，也会注册 iOS 原生插件：其 BGTask 早注册必须在真正 `application(_:didFinishLaunchingWithOptions:)` 返回之前执行；与 plist 的 permitted identifier 和 `fetch` 配置一起维护。这不代表 iOS 支持持续后台下载。

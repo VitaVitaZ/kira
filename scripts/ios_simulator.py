@@ -56,8 +56,8 @@ def select_simulator(listing):
             udid = device.get("udid", "")
             if (device.get("isAvailable") is True and device.get("name", "").startswith("iPhone")
                     and re.fullmatch(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", udid)):
-                # iOS 26 is preferred to cover the current UIScene lifecycle; no fixed model/UDID.
-                rank = (version[0] == 26, version, device.get("state") == "Booted", device["name"], udid)
+                duo = device.get("deviceTypeIdentifier") == "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo" or device["name"] == "iPhone Duo"
+                rank = (duo, version, device.get("state") == "Booted", device["name"], udid)
                 candidates.append((rank, {"udid": udid, "name": device["name"], "runtime": runtime_id,
                                           "runtime_name": runtime.get("name", runtime_id),
                                           "version": runtime.get("version"), "state": device.get("state")}))

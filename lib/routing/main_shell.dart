@@ -303,7 +303,8 @@ class _MainShellState extends State<MainShell>
     final size = MediaQuery.sizeOf(context);
     // 宽 > 高且 ≥600 的横屏/宽窗口用左侧 NavigationRail，释放纵向空间；
     // 竖屏维持底部导航（含 capsule 样式与标签模式设置）。
-    final useSideNav = size.width > size.height && size.width >= 600;
+    final safeWidth = size.width - MediaQuery.viewPaddingOf(context).horizontal;
+    final useSideNav = safeWidth > size.height && safeWidth >= 600;
     final floatingNav = !useSideNav && _user.theme.floatingNavEnabled;
 
     final bar = useSideNav
@@ -399,6 +400,7 @@ class _MainShellState extends State<MainShell>
     final cs = Theme.of(context).colorScheme;
     return SafeArea(
       child: NavigationRail(
+        scrollable: true,
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) =>
             _goToDestination(orderedKeys, index, resetIfSelected: true),

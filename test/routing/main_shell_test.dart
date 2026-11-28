@@ -233,6 +233,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('折叠后按安全宽度切换导航并保留当前页面', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 500);
+    addTearDown(tester.view.reset);
+    await _pumpShell(tester);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    final page = tester.element(find.text('page-comic'));
+
+    tester.view.physicalSize = const Size(620, 480);
+    tester.view.viewPadding = const FakeViewPadding(right: 40);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationRail), findsNothing);
+    expect(tester.element(find.text('page-comic')), same(page));
+
+    tester.view.physicalSize = const Size(800, 500);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(tester.element(find.text('page-comic')), same(page));
+    await _pumpThroughWarmUp(tester);
+  });
+
   testWidgets('滑动切页保状态，且所有分支 widget 结构稳定', (tester) async {
     await _pumpShell(tester);
 
