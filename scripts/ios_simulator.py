@@ -67,7 +67,7 @@ def select_simulator(listing):
 
 
 def list_simulators(output):
-    result = subprocess.run(["xcrun", "simctl", "list", "-j", "available"], check=True,
+    result = subprocess.run(["xcrun", "simctl", "list", "-j"], check=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -104,7 +104,7 @@ def diagnostics(output):
     selected_path = output / "selected-simulator.json"
     selected_udid = json.loads(selected_path.read_text(encoding="utf-8"))["udid"] if selected_path.is_file() else "booted"
     for label, command in (
-            ("simulator-list-final", ["xcrun", "simctl", "list", "-j", "available"]),
+            ("simulator-list-final", ["xcrun", "simctl", "list", "-j"]),
             ("simulator-unified-log", ["xcrun", "simctl", "spawn", selected_udid, "log", "show", "--last", "20m",
                                        "--style", "compact", "--predicate", 'process == "Runner"'])):
         try:
