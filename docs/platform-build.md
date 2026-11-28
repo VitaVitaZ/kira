@@ -27,7 +27,7 @@ Do **not** "fix" this by giving `MainActivity` a LAUNCHER intent-filter: that ad
 ### 工具链与原生启动
 
 - Flutter 以 `.flutter-version` 为准；独立 Actions 使用 xcode-27 runner 与 Xcode 27.1（iOS 27.1 SDK）。Windows 只能跑 Dart/Widget 与脚本测试，不能代替 Xcode 编译或 iPhone 验收。
-- 最低 iOS **14.0**，统一于 `ios/Podfile`、Runner/RunnerTests 和 Project 的三种配置。锁定的 `file_picker_darwin` 要求 14，不通过降低插件声明绕过。
+- 最低 iOS **15.0**，统一于 `ios/Podfile`、Runner/RunnerTests 和 Project 的三种配置。锁定的 `file_picker_darwin` 要求 14，不通过降低插件声明绕过。
 - 项目在 `pubspec.yaml` 的 `flutter.config` 关闭 SwiftPM，使用 CocoaPods；Debug/Release/Profile 各自引用对应 Pods xcconfig，再引用 Generated 配置。首次 macOS 构建生成 `ios/Podfile.lock` 并保存为诊断 artifact；将真实生成的锁纳入版本控制后，后续构建按 deployment 模式检查，不在 Windows 伪造锁文件。
 - 保留 `ios/Runner/AppDelegate.swift` 的 `FlutterImplicitEngineDelegate` 与 `ios/Runner/SceneDelegate.swift` 的 UIScene 集成，插件在隐式引擎初始化时注册。`flutter_foreground_task` 即使仅 Android 在 Dart 使用，也会注册 iOS 原生插件：其 BGTask 早注册必须在真正 `application(_:didFinishLaunchingWithOptions:)` 返回之前执行；与 plist 的 permitted identifier 和 `fetch` 配置一起维护。这不代表 iOS 支持持续后台下载。
 - Bundle ID 为 `io.github.caolib.kira`。主图标与备用图标都需编译入包，发布 PNG 不带 alpha。`app_icon` 通道校验索引、平台切换能力与 UIKit 错误，不手改生成插件注册器。
@@ -50,4 +50,4 @@ Do **not** "fix" this by giving `MainActivity` a LAUNCHER intent-filter: that ad
 - 注册 `kira` URL scheme，使用 Flutter/GoRouter 默认深链处理。HTTPS 落地页是否直接拉起应用还取决于网站；未配置 AASA/Associated Domains，不承诺 Universal Links。
 - iOS 保留检查更新、更新卡片、红点、检查频率与镜像设置：稳定版检查 GitHub 最新正式 Release（`releases/latest`），beta 检查固定 `ios-build`（`releases/tags/ios-build`）。更新判断与卡片列表仅接受 `.ipa`，排除 APK 和校验文件，并提供手动下载；不显示自动下载并安装的「更新」按钮，下载后自行重签安装。Android beta 仍检查 `CI`，自动安装行为不变。
 
-首轮交付前至少检查 Actions 默认测试路径；重签后依次验收：冷启动和离线重启、COPY/WebView 登录、首次照片允许/拒绝与 WebP 保存、iPad 分享、图标切换、漫画/小说下载暂停续传、阅读位置恢复和 `kira://open/comic/...` 深链。模拟器新系统的通过不能代替 iOS 14 真机验证。
+首轮交付前至少检查 Actions 默认测试路径；重签后依次验收：冷启动和离线重启、COPY/WebView 登录、首次照片允许/拒绝与 WebP 保存、iPad 分享、图标切换、漫画/小说下载暂停续传、阅读位置恢复和 `kira://open/comic/...` 深链。模拟器新系统的通过不能代替 iOS 15 真机验证。

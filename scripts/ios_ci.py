@@ -40,13 +40,13 @@ def check_config(root):
             "The Flutter SDK integration_test dev dependency is required")
     require((root / "integration_test/ios_startup_test.dart").is_file(), "Missing iOS startup integration test")
     podfile = (root / "ios/Podfile").read_text(encoding="utf-8")
-    require(re.search(r"(?m)^\s*platform\s+:ios,\s*['\"]14\.0['\"]", podfile),
-            "Podfile must target iOS 14.0")
+    require(re.search(r"(?m)^\s*platform\s+:ios,\s*['\"]15\.0['\"]", podfile),
+            "Podfile must target iOS 15.0")
     require("flutter_install_all_ios_pods" in podfile, "Podfile must install the locked Flutter plugins")
     project = (root / "ios/Runner.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
     targets = re.findall(r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*\"?([^;\"\s]+)\"?\s*;", project)
-    require(targets and all(value in ("14.0", "14") for value in targets),
-            "All explicit Xcode deployment targets must be iOS 14.0")
+    require(targets and all(value in ("15.0", "15") for value in targets),
+            "All explicit Xcode deployment targets must be iOS 15.0")
     identifiers = re.findall(r"PRODUCT_BUNDLE_IDENTIFIER\s*=\s*\"?([^;\"\s]+)\"?\s*;", project)
     require(identifiers and BUNDLE_ID in identifiers and
             all(value == BUNDLE_ID or value.startswith(BUNDLE_ID + ".") for value in identifiers),
@@ -70,7 +70,7 @@ def check_config(root):
     require("PrivacyInfo.xcprivacy" in project, "Application privacy manifest must be included by Xcode")
     for name in ("Main", "LaunchScreen"):
         ET.parse(root / f"ios/Runner/Base.lproj/{name}.storyboard")
-    print("PASS: Flutter pin, CocoaPods, iOS 14, bundle IDs, startup test and native resources")
+    print("PASS: Flutter pin, CocoaPods, iOS 15, bundle IDs, startup test and native resources")
 
 
 def secret_variants(environment):

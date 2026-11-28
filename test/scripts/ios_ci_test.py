@@ -27,8 +27,8 @@ class IosCiTest(unittest.TestCase):
     def create_config(self):
         files = {".flutter-version": "3.44.2\n", "integration_test/ios_startup_test.dart": "test entry\n",
                  "pubspec.yaml": "dev_dependencies:\n  integration_test:\n    sdk: flutter\nflutter:\n  config:\n    enable-swift-package-manager: false\n",
-                 "ios/Podfile": "platform :ios, '14.0'\nflutter_install_all_ios_pods\n",
-                 "ios/Runner.xcodeproj/project.pbxproj": "IPHONEOS_DEPLOYMENT_TARGET = 14.0;\n"
+                 "ios/Podfile": "platform :ios, '15.0'\nflutter_install_all_ios_pods\n",
+                 "ios/Runner.xcodeproj/project.pbxproj": "IPHONEOS_DEPLOYMENT_TARGET = 15.0;\n"
                  "PRODUCT_BUNDLE_IDENTIFIER = io.github.caolib.kira;\n"
                  "PRODUCT_BUNDLE_IDENTIFIER = io.github.caolib.kira.RunnerTests;\n"
                  "PrivacyInfo.xcprivacy\nDebug.xcconfig\nRelease.xcconfig\nProfile.xcconfig\n",
@@ -62,7 +62,7 @@ class IosCiTest(unittest.TestCase):
 
     def test_configuration_requires_pin_pods_profile_and_startup(self):
         for path, content, message in ((".flutter-version", "3.41.0", "Flutter 3.44.2"),
-                                       ("ios/Podfile", "platform :ios, '13.0'", "iOS 14.0"),
+                                       ("ios/Podfile", "platform :ios, '13.0'", "iOS 15.0"),
                                        ("ios/Flutter/Profile.xcconfig", '#include "Generated.xcconfig"', "Profile")):
             with self.subTest(path=path):
                 self.create_config()
